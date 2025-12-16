@@ -128,16 +128,16 @@ $reservationQueue = fetchReservationQueue($conn);
 <body class="bg-light">
     <?php include __DIR__ . '/navbar.php'; ?>
 
-    <div class="container py-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div class="container py-4" style="margin-top: 60px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4" style="margin-top: 0.5px;">
             <div>
-                <h1 class="h3 mb-1">Notification Control Center</h1>
-                <p class="text-muted mb-0">Generate reminders, reservation alerts, and announcements in just a few
-                    clicks.</p>
+            <h1 class="h3 mb-1">Notification Control Center</h1>
+            <p class="text-muted mb-0">Generate reminders, reservation alerts, and announcements in just a few
+                clicks.</p>
             </div>
-            <div class="text-end">
-                <div class="badge bg-dark text-wrap">Total: <?= (int)$stats['total'] ?></div>
-                <div class="badge bg-warning text-dark">Unread: <?= (int)$stats['unread'] ?></div>
+            <div class="text-end" >
+            <span class="badge bg-primary me-2">Total: <?= (int)$stats['total'] ?></span>
+            <span class="badge bg-danger">Unread: <?= (int)$stats['unread'] ?></span>
             </div>
         </div>
 

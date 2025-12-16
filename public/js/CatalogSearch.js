@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const baseUrl = normalizeBase(window.appBaseUrl || window.APP_BASE_URL || "/app/");
   const viewBase = baseUrl.endsWith("view/") ? baseUrl : baseUrl + "view/";
   const publicBase = normalizeBase(window.publicBaseUrl || window.PUBLIC_URL || "/public/");
+  const rootBase = publicBase.replace(/public\/?$/, ""); // project root (e.g., /ITCS489_Library_system/)
 
   // Check if results element exists
   if (!resultsEl) {
@@ -464,15 +465,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Remove any leading slashes and optional app folder so images still resolve when the site is hosted in a subfolder.
     let relative = clean.replace(/^\/+/, "");
+
+    // Strip project or app prefixes
+    const projPrefix = "ITCS489_Library_system/";
+    if (relative.toLowerCase().startsWith(projPrefix.toLowerCase())) {
+      relative = relative.slice(projPrefix.length);
+    }
     if (relative.toLowerCase().startsWith("app/public/")) {
       relative = relative.slice("app/public/".length);
     }
-    const publicIdx = relative.indexOf("public/");
+    const publicIdx = relative.toLowerCase().indexOf("public/");
     if (publicIdx >= 0) {
       relative = relative.slice(publicIdx + "public/".length);
     }
+    if (relative.toLowerCase().startsWith("app/")) {
+      relative = relative.slice("app/".length);
+    }
+
     if (relative.startsWith("./")) relative = relative.slice(2);
     relative = relative.replace(/^\/+/, "");
+
+    // If the file sits under /imgs in project root (from dummy data), map directly to rootBase
+    if (relative.toLowerCase().startsWith("imgs/")) {
+      return rootBase + relative;
+    }
 
     return publicBase + relative;
   }
