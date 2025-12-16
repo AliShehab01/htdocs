@@ -1,7 +1,8 @@
 <?php
 // BorrowBook.php
-require '../models/dbconnect.php';          // mysqli $conn to database `library_system`
-require_once '../controller/reservations_lib.php'; // <-- queue helpers (fairness + fulfill)
+require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../models/dbconnect.php';          // mysqli $conn to database `library_system`
+require_once __DIR__ . '/../controller/reservations_lib.php'; // <-- queue helpers (fairness + fulfill)
 
 /* -------------------------
    Handle form submit
@@ -122,13 +123,13 @@ $users = $conn->query("SELECT id, username FROM users ORDER BY username ASC")->f
 
       <div class="col-12">
         <button class="btn btn-primary">Create Borrow</button>
-        <a href="AdminArea.php" class="btn btn-outline-secondary">Back</a>
+        <a href="<?= BASE_URL ?>view/AdminArea.php" class="btn btn-outline-secondary">Back</a>
       </div>
     </form>
 
     <div class="mt-3">
       <small class="text-muted">
-        Tip: If a book has no available copies, use the <a href="reservations.php">Reservations</a> page to add
+        Tip: If a book has no available copies, use the <a href="<?= BASE_URL ?>view/reservations.php">Reservations</a> page to add
         users to the queue.
         When a copy is returned, the next user in line is automatically notified.
       </small>

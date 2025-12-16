@@ -11,6 +11,11 @@ document.addEventListener('DOMContentLoaded', function () {
   const catSel = document.getElementById("category");
   const resultsEl = document.getElementById("results");
 
+  // Base URLs injected by PHP (falls back to defaults if script is opened directly)
+  const baseUrl = normalizeBase(window.appBaseUrl || window.APP_BASE_URL || "/app/");
+  const viewBase = baseUrl.endsWith("view/") ? baseUrl : baseUrl + "view/";
+  const publicBase = normalizeBase(window.publicBaseUrl || window.PUBLIC_URL || "/public/");
+
   // Check if results element exists
   if (!resultsEl) {
     console.error('Results element not found!');
@@ -46,16 +51,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Determine API URL based on current page location
   function getApiUrl() {
-    // Get the base path from the current URL
-    const path = window.location.pathname;
-
-    // Try relative path first if we're in the view folder
-    if (path.includes('/app/view/')) {
-      return './CatalogSearch_Browsingbackend.php';
-    }
-
-    // Try different possible paths
-    return '/app/view/CatalogSearch_Browsingbackend.php';
+    return `${viewBase}CatalogSearch_Browsingbackend.php`;
   }
 
   const API_URL = getApiUrl();
@@ -126,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="col-12">
                     <div class="alert alert-info">
                         No books found in the catalog.
-                        ${isLoggedIn ? ' <a href="/app/view/bookPage.php">Add books</a>' : ' <a href="/app/view/login.php">Login</a> to add books.'}
+                        ${isLoggedIn ? ` <a href="${viewBase}bookPage.php">Add books</a>` : ` <a href="${viewBase}login.php">Login</a> to add books.`}
                     </div>
                 </div>`;
         return;
@@ -282,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const qty = typeof b.quantity === 'number' ? b.quantity : (parseInt(b.quantity) || 0);
 
     // Book cover image
-    const imagePath = b.image_path ? '/' + escapeHtml(b.image_path) : null;
+    const imagePath = buildImageUrl(b.image_path);
     const coverHtml = imagePath
       ? `<img src="${imagePath}" class="book-cover-img" alt="${title}">`
       : `<div class="book-cover-placeholder">📕</div>`;
@@ -318,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="bookMeta">${metaLines}</div>
       
-      <form action="/app/view/BorrowBook.php?bookid=${b.id}" method="post" class="borrowForm">
+      <form action="${viewBase}BorrowBook.php?bookid=${b.id}" method="post" class="borrowForm">
         <div class="borrowFormRow">
           <label>Qty:</label>
           <input type="number" name="QuantityWanted" min="1" max="${maxQty}" value="1" class="borrowInput">
@@ -345,7 +341,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ${badge}
       </div>
       <div class="bookMeta">${metaLines}</div>
-      <a href="/app/view/login.php" class="btn btn-outline-primary btn-sm w-100 mt-2">Login to Borrow</a>
+      <a href="${viewBase}login.php" class="btn btn-outline-primary btn-sm w-100 mt-2">Login to Borrow</a>
     </div>
   </div>
 `;
@@ -353,7 +349,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Show reserve option if unavailable
     const reserveBtn = isLoggedIn && (avail === "unavailable" || qty === 0)
-      ? `<a href="/app/view/reservations.php?book_id=${b.id}" class="btn btn-outline-warning btn-sm w-100 mt-2">Reserve</a>`
+      ? `<a href="${viewBase}reservations.php?book_id=${b.id}" class="btn btn-outline-warning btn-sm w-100 mt-2">Reserve</a>`
       : '';
 
     return `
@@ -452,6 +448,33 @@ document.addEventListener('DOMContentLoaded', function () {
         "'": "&#39;",
       }[m])
     );
+  }
+
+  // Ensure base URLs always end with a single slash
+  function normalizeBase(val) {
+    if (!val) return "/";
+    return String(val).replace(/\\+/g, "/").replace(/\/+$/, "") + "/";
+  }
+
+  // Build an image URL that works even when the app is served from a subfolder
+  function buildImageUrl(path) {
+    if (!path) return null;
+    const clean = String(path).replace(/\\+/g, "/").trim();
+    if (/^https?:\/\//i.test(clean) || clean.startsWith("//")) return clean;
+
+    // Remove any leading slashes and optional app folder so images still resolve when the site is hosted in a subfolder.
+    let relative = clean.replace(/^\/+/, "");
+    if (relative.toLowerCase().startsWith("app/public/")) {
+      relative = relative.slice("app/public/".length);
+    }
+    const publicIdx = relative.indexOf("public/");
+    if (publicIdx >= 0) {
+      relative = relative.slice(publicIdx + "public/".length);
+    }
+    if (relative.startsWith("./")) relative = relative.slice(2);
+    relative = relative.replace(/^\/+/, "");
+
+    return publicBase + relative;
   }
 
   // Events

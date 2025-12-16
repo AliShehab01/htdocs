@@ -210,6 +210,10 @@ $userRole = $_SESSION['role'] ?? '';
   <script>
     window.userLoggedIn = <?= $isLoggedIn ? 'true' : 'false' ?>;
     window.userRole = '<?= htmlspecialchars($userRole) ?>';
+    window.appBaseUrl = <?= json_encode(rtrim(BASE_URL, '/') . '/') ?>;
+    window.publicBaseUrl = <?= json_encode(rtrim(PUBLIC_URL, '/') . '/') ?>;
+    window.APP_BASE_URL = window.appBaseUrl;   // backwards compatibility
+    window.PUBLIC_URL = window.publicBaseUrl;  // backwards compatibility
   </script>
   <script src="<?= PUBLIC_URL ?>js/CatalogSearch.js"></script>
 </body>
